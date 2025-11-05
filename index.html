@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Clientes — Regiões</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #2f2f2f;
+      --accent: #3a506b;
+      --accent-hover: #253b50;
+      --border: #e1e1e1;
+      --danger: #b23b3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-weight: 500;
+      margin-bottom: 25px;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+      color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      padding: 25px;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 30px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+      font-size: 15px;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    table {
+      width: 100%;
+      max-width: 700px;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    th {
+      background: var(--accent);
+      color: white;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .btn-limpar {
+      margin-top: 10px;
+      background: var(--danger);
+    }
+
+    .btn-limpar:hover {
+      background: #822b2b;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      table, form {
+        width: 100%;
+      }
+      th, td {
+        font-size: 14px;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Sistema de Clientes — Regiões</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="campo">Campo Mourão</button>
+    <button class="tab-btn" data-tab="maringa">Maringá</button>
+    <button class="tab-btn" data-tab="goioere">Goioerê</button>
+    <button class="tab-btn" data-tab="peabiru">Peabiru</button>
+  </div>
+
+  <div id="campo" class="tab-content active"></div>
+  <div id="maringa" class="tab-content"></div>
+  <div id="goioere" class="tab-content"></div>
+  <div id="peabiru" class="tab-content"></div>
+
+  <script>
+    const regioes = ["campo", "maringa", "goioere", "peabiru"];
+
+    function criarInterface(regiao) {
+      return `
+        <form id="form-${regiao}">
+          <input type="number" id="numero-${regiao}" placeholder="Número de Cadastro" required />
+          <input type="text" id="nome-${regiao}" placeholder="Nome do Cliente" required />
+          <input type="text" id="cnpj-${regiao}" placeholder="CNPJ" required />
+          <input type="text" id="valor-${regiao}" placeholder="Valor Devido (R$)" required />
+          <button type="submit">Adicionar Cliente</button>
+        </form>
+
+        <table id="tabela-${regiao}">
+          <thead>
+            <tr>
+              <th>Nº</th>
+              <th>Nome</th>
+              <th>CNPJ</th>
+              <th>Valor Devido</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <button class="btn-limpar" onclick="limparTudo('${regiao}')">Limpar clientes de ${regiao.replace('-', ' ')}</button>
+      `;
+    }
+
+    regioes.forEach(r => {
+      document.getElementById(r).innerHTML = criarInterface(r);
+      carregarClientes(r);
+
+      const form = document.getElementById(`form-${r}`);
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const numero = document.getElementById(`numero-${r}`).value.trim();
+        const nome = document.getElementById(`nome-${r}`).value.trim();
+        const cnpj = document.getElementById(`cnpj-${r}`).value.trim();
+        const valor = document.getElementById(`valor-${r}`).value.trim();
+        if (!numero || !nome || !cnpj || !valor) return alert('Preencha todos os campos!');
+        const clientes = JSON.parse(localStorage.getItem(`clientes_${r}`) || '[]');
+        clientes.push({ numero, nome, cnpj, valor });
+        localStorage.setItem(`clientes_${r}`, JSON.stringify(clientes));
+        form.reset();
+        carregarClientes(r);
+      });
+    });
+
+    function carregarClientes(regiao) {
+      const tabela = document.querySelector(`#tabela-${regiao} tbody`);
+      const clientes = JSON.parse(localStorage.getItem(`clientes_${regiao}`) || '[]');
+      clientes.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      tabela.innerHTML = '';
+      clientes.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${c.numero}</td><td>${c.nome}</td><td>${c.cnpj}</td><td>R$ ${c.valor}</td>`;
+        tabela.appendChild(tr);
+      });
+    }
+
+    function limparTudo(regiao) {
+      if (confirm(`Tem certeza que deseja apagar todos os clientes de ${regiao}?`)) {
+        localStorage.removeItem(`clientes_${regiao}`);
+        carregarClientes(regiao);
+      }
+    }
+
+    const botoes = document.querySelectorAll('.tab-btn');
+    const conteudos = document.querySelectorAll('.tab-content');
+
+    botoes.forEach(btn => {
+      btn.addEventListener('click', () => {
+        botoes.forEach(b => b.classList.remove('active'));
+        conteudos.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
